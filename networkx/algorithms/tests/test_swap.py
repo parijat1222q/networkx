@@ -141,6 +141,15 @@ def test_double_edge_max_tries():
         G = nx.double_edge_swap(nx.complete_graph(4), nswap=1, max_tries=5)
 
 
+def test_double_edge_swap_max_tries_skipped_draws():
+    # gh-9071: draws skipped because both land on the same node (or both
+    # targets coincide) still count as swap attempts, so max_tries bounds
+    # the loop when no swap is possible.
+    G = nx.configuration_model([4, 0, 0, 0], seed=1)
+    with pytest.raises(nx.NetworkXAlgorithmError):
+        nx.double_edge_swap(G, nswap=1, max_tries=5, seed=1)
+
+
 def test_connected_double_edge_swap_small():
     with pytest.raises(nx.NetworkXError):
         G = nx.connected_double_edge_swap(nx.path_graph(3))

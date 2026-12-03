@@ -205,6 +205,13 @@ def double_edge_swap(G, nswap=1, max_tries=100, seed=None):
         # pick two random edges without creating edge list
         # choose source node indices from discrete distribution
         (ui, xi) = discrete_sequence(2, cdistribution=cdf, seed=seed)
+        if n >= max_tries:
+            e = (
+                f"Maximum number of swap attempts ({n}) exceeded "
+                f"before desired swaps achieved ({nswap})."
+            )
+            raise nx.NetworkXAlgorithmError(e)
+        n += 1
         if ui == xi:
             continue  # same source, skip
         u = keys[ui]  # convert index to label
@@ -221,13 +228,6 @@ def double_edge_swap(G, nswap=1, max_tries=100, seed=None):
             G.remove_edge(u, v)
             G.remove_edge(x, y)
             swapcount += 1
-        if n >= max_tries:
-            e = (
-                f"Maximum number of swap attempts ({n}) exceeded "
-                f"before desired swaps achieved ({nswap})."
-            )
-            raise nx.NetworkXAlgorithmError(e)
-        n += 1
     return G
 
 
